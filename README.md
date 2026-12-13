@@ -54,6 +54,22 @@ pip install -e ".[test]"
 Add `GROQ_API_KEY` to `.env`. Adding `NCBI_EMAIL` is recommended so NCBI can
 identify the application. An NCBI API key is optional.
 
+### Configuration
+
+All settings are read from `.env` (see `.env.example`):
+
+| Variable | Default | Used for |
+|---|---|---|
+| `GROQ_API_KEY` | none | Generated answers. Ingestion and retrieval work without it. |
+| `GROQ_MODEL` | `llama-3.3-70b-versatile` | First-choice Groq model |
+| `GROQ_FALLBACK_MODEL` | `openai/gpt-oss-20b` | Used when Groq reports the first model is unavailable |
+| `NCBI_EMAIL` | empty | Identifies the client to NCBI (recommended) |
+| `NCBI_API_KEY` | empty | Optional; raises NCBI rate limits |
+| `NCBI_TOOL` | `medassist_ai` | Tool name sent to NCBI |
+| `CHROMA_PATH` | `./chroma_db` | Where the vector store is saved |
+| `CHROMA_COLLECTION` | `intermittent_fasting_articles` | Chroma collection name |
+| `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model for articles and queries |
+
 ## Run the client interface
 
 ```powershell
