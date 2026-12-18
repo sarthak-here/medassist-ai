@@ -68,3 +68,22 @@ def test_search_stops_when_pubmed_runs_out(monkeypatch):
     pmids = PubMedRetriever(session=session, email="", api_key="").search_pubmed_articles("rare", 300)
     assert pmids == ["1", "2", "3"]
     assert len(session.calls) == 2
+
+
+def test_parse_article_falls_back_for_medline_date_and_collective_authors():
+    node = ElementTree.fromstring("""
+    <PubmedArticle><MedlineCitation><PMID>456</PMID><Article>
+      <ArticleTitle>Group study</ArticleTitle>
+      <Journal><Title>J</Title><JournalIssue><PubDate>
+        <MedlineDate>2019 Nov-Dec</MedlineDate>
+      </PubDate></JournalIssue></Journal>
+      <AuthorList>
+        <Author><CollectiveName>Fasting Trial Group</CollectiveName></Author>
+        <Author><LastName>Curie</LastName></Author>
+      </AuthorList>
+    </Article></MedlineCitation></PubmedArticle>
+    """)
+    article = PubMedRetriever._parse_article(node)
+    assert article.publication_date == "2019 Nov-Dec"
+    assert article.authors == "Fasting Trial Group, Curie"
+    assert article.abstract == "No Abstract"
