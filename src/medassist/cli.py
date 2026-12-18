@@ -16,21 +16,32 @@ DEFAULT_SEARCH = (
 )
 
 
+def positive_int(value: str) -> int:
+    """argparse type that rejects zero and negative counts with a clear message."""
+    try:
+        number = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a whole number") from exc
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {number}")
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="MediAssist AI PubMed RAG pipeline")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     ingest = subparsers.add_parser("ingest", help="Retrieve PubMed articles and ingest them")
     ingest.add_argument("--search", default=DEFAULT_SEARCH)
-    ingest.add_argument("--max-results", type=int, default=100)
+    ingest.add_argument("--max-results", type=positive_int, default=100)
 
     retrieve = subparsers.add_parser("retrieve", help="Inspect retrieved Chroma documents")
     retrieve.add_argument("query")
-    retrieve.add_argument("--top-k", type=int, default=5)
+    retrieve.add_argument("--top-k", type=positive_int, default=5)
 
     ask = subparsers.add_parser("ask", help="Generate an evidence-grounded answer with Groq")
     ask.add_argument("query")
-    ask.add_argument("--top-k", type=int, default=5)
+    ask.add_argument("--top-k", type=positive_int, default=5)
 
     subparsers.add_parser("count", help="Show how many articles are stored")
     return parser
